@@ -58,7 +58,7 @@ PRODUCTS.brownie.flavors.forEach(([s, n]) => {
 const miniGrid = $('[data-menu="minicakes"]');
 FLAVORS.forEach(([s, n]) => miniGrid.append(card("mini", s, n)));
 
-// ----- Thanksgiving specials -----
+// ----- Christmas specials -----
 // Shown through the end of HOLIDAY.ends (local time), then the section, nav link and order options disappear.
 const holidayEnd = new Date(HOLIDAY.ends + "T00:00");
 holidayEnd.setDate(holidayEnd.getDate() + 1); // midnight after the last day
@@ -70,7 +70,7 @@ if (!holidayOn) {
   document.querySelectorAll(".holiday-item select[data-flavors]").forEach((sel) => {
     [...HOLIDAY_FLAVORS, OTHER_FLAVOR].forEach(([s, n]) => sel.add(new Option(n, s)));
   });
-  $("#thanksgiving").addEventListener("click", (e) => {
+  $("#christmas").addEventListener("click", (e) => {
     const b = e.target.closest("[data-add]");
     if (!b) return;
     const flavor = b.closest(".holiday-item").querySelector("select").value;
@@ -118,6 +118,7 @@ function renderCart() {
   nc.textContent = count;
   save();
   updateSubmit();
+  fillPickup();
 }
 
 $("#cart").addEventListener("click", (e) => {
@@ -156,8 +157,6 @@ $("#addBtn").addEventListener("click", () => {
   $("#addQty").value = 1;
 });
 
-renderCart();
-
 // ----- Booking -----
 // With CONFIG.checkoutUrl set: order -> customer pays the deposit on Stripe -> back here -> FormNX request
 //   -> Mone'T accepts (sends a balance link) or declines (refunds the deposit) from review.html.
@@ -186,6 +185,16 @@ dateInput.addEventListener("input", () => {
   $("#rushNote").hidden = !dateInput.value || !isRush(dateInput.value);
 });
 
+// Specials are picked up on one day only, so fill it in for them (problem() catches any other date)
+const hasSpecial = () => cart.some((l) => PRODUCTS[l.p].holiday);
+function fillPickup() {
+  const date = document.querySelector('#orderForm [name="date"]');
+  if (date.value || !hasSpecial()) return;
+  date.value = HOLIDAY.pickup;
+  date.dispatchEvent(new Event("input"));
+}
+renderCart();
+
 const readForm = () => {
   const d = Object.fromEntries(new FormData(orderForm));
   for (const k in d) d[k] = d[k].trim();
@@ -200,6 +209,7 @@ function problem(d, full = true) {
   if (d.date < today) return "That date has already passed. Please pick another day ♡";
   const day = new Date(d.date + "T12:00").getDay();
   if (CONFIG.closedDays.includes(day)) return `Mone'T doesn't bake on ${DAYS[day]}s. Please pick another day ♡`;
+  if (hasSpecial() && d.date !== HOLIDAY.pickup) return `Christmas specials are picked up on ${HOLIDAY.pickupText}. Please choose that date ♡`;
   if (!cart.length && !d.notes) return "Add a treat or describe your custom order ♡";
   return "";
 }

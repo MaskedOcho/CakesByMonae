@@ -26,8 +26,9 @@ const FLAVORS = [
   ["lemon", "Lemon"], ["key-lime", "Key Lime"],
 ];
 
-// Thanksgiving specials: the section and its items hide themselves on the day after `ends`
-const HOLIDAY = { ends: "2026-11-26" };
+// Christmas specials: the section and its items hide themselves on the day after `ends`
+// `pickup` is the only pickup day for orders with a special in them.
+const HOLIDAY = { ends: "2026-12-24", pickup: "2026-12-25", pickupText: "Christmas Day, December 25th" };
 const HOLIDAY_FLAVORS = [
   ["caramel-pecan", "Caramel Pecan"], ["red-velvet", "Red Velvet"], ["sweet-potato", "Sweet Potato"],
   ["banana-pudding", "Banana Pudding"], ["biscoff", "Biscoff"],
@@ -43,15 +44,15 @@ const PRODUCTS = {
              flavors: [["cookies-cream", "Cookies & Cream"], ["biscoff", "Biscoff"]] },
   mini:    { label: "Mini Cakes", short: "Mini Cake", tiers: [[12, 60], [6, 35], [1, 5]], img: (f) => `assets/mini-${f}.jpg`,
              flavors: FLAVORS },
-  // Thanksgiving specials. They stay listed here after the special ends so older review links still work;
+  // Christmas specials. They stay listed here after the special ends so older review links still work;
   // HOLIDAY.ends only hides them on the site.
-  hCake:   { label: "Thanksgiving 8-Inch Cake", short: "8-Inch Cake", tiers: [[1, 35]], img: () => "assets/holiday-cake.jpg",
+  hCake:   { label: "Christmas 8-Inch Cake", short: "8-Inch Cake", tiers: [[1, 35]], img: () => "assets/christmas-cake.jpg",
              flavors: HOLIDAY_FLAVORS, holiday: true, customFee: 5 },
-  hBundt:  { label: "Thanksgiving Bundt Cake", short: "Bundt Cake", tiers: [[1, 25]], img: () => "assets/holiday-bundt.jpg",
+  hBundt:  { label: "Christmas Bundt Cake", short: "Bundt Cake", tiers: [[1, 25]], img: () => "assets/christmas-bundt.jpg",
              flavors: HOLIDAY_FLAVORS, holiday: true, customFee: 5 },
-  hCup6:   { label: "Thanksgiving Cupcakes (6)", short: "Half Dozen Cupcakes", plural: "Half Dozens of Cupcakes", tiers: [[1, 15]], img: () => "assets/holiday-cupcakes.jpg",
+  hCup6:   { label: "Christmas Cupcakes (6)", short: "Half Dozen Cupcakes", plural: "Half Dozens of Cupcakes", tiers: [[1, 15]], img: () => "assets/christmas-cupcakes.jpg",
              flavors: HOLIDAY_FLAVORS, holiday: true, customFee: 5 },
-  hCup12:  { label: "Thanksgiving Cupcakes (12)", short: "Dozen Cupcakes", plural: "Dozens of Cupcakes", tiers: [[1, 28]], img: () => "assets/holiday-cupcakes.jpg",
+  hCup12:  { label: "Christmas Cupcakes (12)", short: "Dozen Cupcakes", plural: "Dozens of Cupcakes", tiers: [[1, 28]], img: () => "assets/christmas-cupcakes.jpg",
              flavors: HOLIDAY_FLAVORS, holiday: true, customFee: 5 },
 };
 const CUSTOM = ["custom", "Custom flavor (see notes)"];
