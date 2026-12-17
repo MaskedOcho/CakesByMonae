@@ -183,7 +183,7 @@ section { position: relative; padding: clamp(4rem, 9vw, 7rem) clamp(1rem, 4vw, 3
 .flavor.any p { font-weight: 900; text-transform: uppercase; line-height: 1.2; }
 .flavor.any a { color: var(--pink-hot); font-weight: 800; }
 
-/* Thanksgiving specials: flyer on top, three neon item cards side by side (same style as the menu cards) */
+/* Holiday specials: flyer on top, three neon item cards side by side (same style as the menu cards) */
 .holiday { position: relative; padding: clamp(4rem, 9vw, 7rem) clamp(1rem, 4vw, 3rem); background: radial-gradient(ellipse at 50% 0, #2a0b2e 0%, var(--bg) 60%); }
 .holiday-wrap { max-width: 1000px; margin: 0 auto; position: relative; z-index: 1; display: grid; gap: 2.5rem; }
 .holiday-flyer { display: block; width: min(460px, 100%); margin: 0 auto; border-radius: var(--radius); overflow: hidden; border: 3px solid var(--pink);

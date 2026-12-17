@@ -183,7 +183,7 @@
       $("#finalTotal").value = estimate;
       if (o.r) {
         $("#rushFlag").hidden = false;
-        $("#rushFlag").textContent = `Rush order: requested with under ${CONFIG.noticeDays} days' notice`;
+        $("#rushFlag").textContent = `Rush order: requested with ${rushLabel(lines)}`;
         $("#rushFeeWrap").hidden = false;
       }
 
