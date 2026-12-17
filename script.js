@@ -119,6 +119,7 @@ function renderCart() {
   save();
   updateSubmit();
   fillPickup();
+  updateRush();
 }
 
 $("#cart").addEventListener("click", (e) => {
@@ -168,22 +169,27 @@ const dateInput = orderForm.elements.date;
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const today = isoDate(new Date());
-const noRush = new Date();
-noRush.setDate(noRush.getDate() + CONFIG.noticeDays);
 dateInput.min = today;
-const isRush = (date) => date < isoDate(noRush);
-const rushText = `Rush order (under ${CONFIG.noticeDays} days' notice)`;
+const isRush = (date) => {
+  const d = new Date();
+  d.setDate(d.getDate() + noticeFor(cart));
+  return date < isoDate(d);
+};
+const rushText = (lines) => `Rush order (${rushLabel(lines)})`;
 const payOn = Boolean(CONFIG.checkoutUrl);
 $("#noticeNote").textContent = payOn
   ? `To send your order you'll pay a ${CONFIG.depositPercent}% deposit by card through Stripe. If Mone'T can't take your order, your deposit is refunded in full. Once she accepts, she'll send you a link for the remaining balance. Deposits are non-refundable once your order is accepted.`
   : `Mone'T reviews every request before anything is charged, then texts or emails you a secure Stripe link for your ${CONFIG.depositPercent}% deposit. Deposits are non-refundable.`;
-$("#rushNote").textContent = payOn
-  ? `${rushText}: Mone'T may add a rush fee to your remaining balance ♡`
-  : `${rushText}: Mone'T may add a rush fee and will confirm your final price before you pay ♡`;
 if (payOn) $("#textBtn").style.display = "none"; // every menu order goes through the deposit
-dateInput.addEventListener("input", () => {
-  $("#rushNote").hidden = !dateInput.value || !isRush(dateInput.value);
-});
+// Depends on the date and on what's in the cart (also called from renderCart)
+function updateRush() {
+  const date = document.querySelector('#orderForm [name="date"]').value;
+  $("#rushNote").hidden = !date || !isRush(date);
+  $("#rushNote").textContent = `${rushText(cart)}: ` + (CONFIG.checkoutUrl
+    ? "Mone'T may add a rush fee to your remaining balance ♡"
+    : "Mone'T may add a rush fee and will confirm your final price before you pay ♡");
+}
+dateInput.addEventListener("input", updateRush);
 
 // Specials are picked up on one day only, so fill it in for them (problem() catches any other date)
 const hasSpecial = () => cart.some((l) => PRODUCTS[l.p].holiday);
@@ -191,7 +197,6 @@ function fillPickup() {
   const date = document.querySelector('#orderForm [name="date"]');
   if (date.value || !hasSpecial()) return;
   date.value = HOLIDAY.pickup;
-  date.dispatchEvent(new Event("input"));
 }
 renderCart();
 
@@ -225,7 +230,7 @@ function requestLink(o, paid) {
   review.hash = encodeOrder(paid ? { ...o, s: paid.session } : o);
   const details = [
     ...(paid ? [`DEPOSIT PAID: ${dollars(paid.deposit)} (order ${paid.code})`] : []),
-    ...(o.r ? [rushText] : []),
+    ...(o.r ? [rushText(lines)] : []),
     ...(lines.length ? lines.map(lineText) : ["Custom order (see notes)"]),
   ].join("\n");
   const url = new URL(CONFIG.formUrl);
@@ -323,7 +328,7 @@ $("#textBtn").addEventListener("click", async () => {
   const text = [
     `Hi Mone'T! New order from ${d.name} 🧁`,
     `Date needed: ${d.date}${d.time ? ` at ${prettyTime(d.time)}` : ""}`,
-    ...(isRush(d.date) ? [rushText] : []),
+    ...(isRush(d.date) ? [rushText(cart)] : []),
     ...(lines.length ? ["", ...lines, `Est. total: ${money(totals().sum)}`] : []),
     ...(d.notes ? ["", `Notes: ${d.notes}`] : []),
   ].join("\n");

@@ -28,7 +28,8 @@ const FLAVORS = [
 
 // Christmas specials: the section and its items hide themselves on the day after `ends`
 // `pickup` is the only pickup day for orders with a special in them.
-const HOLIDAY = { ends: "2026-12-24", pickup: "2026-12-25", pickupText: "Christmas Day, December 25th" };
+// `noticeDays` replaces CONFIG.noticeDays for those orders: 2 means only orders placed on December 24th are rush.
+const HOLIDAY = { ends: "2026-12-24", pickup: "2026-12-25", noticeDays: 2, pickupText: "Christmas Day, December 25th" };
 const HOLIDAY_FLAVORS = [
   ["caramel-pecan", "Caramel Pecan"], ["red-velvet", "Red Velvet"], ["sweet-potato", "Sweet Potato"],
   ["banana-pudding", "Banana Pudding"], ["biscoff", "Biscoff"],
@@ -86,6 +87,10 @@ function cartTotal(lines) {
   lines.forEach((l) => { if (l.f === CUSTOM[0] && PRODUCTS[l.p]?.customFee) sum += PRODUCTS[l.p].customFee * l.q; });
   return sum;
 }
+
+// Days of notice an order needs before it counts as a rush order
+const noticeFor = (lines) => (lines.some((l) => PRODUCTS[l.p]?.holiday) ? HOLIDAY.noticeDays : CONFIG.noticeDays);
+const rushLabel = (lines) => `under ${noticeFor(lines)} days' notice`;
 
 const shortName = (p, q) => (q > 1 ? PRODUCTS[p].plural || `${PRODUCTS[p].short}s` : PRODUCTS[p].short);
 const lineText = (l) => `${l.q} × ${flavorName(l.p, l.f)} ${shortName(l.p, l.q)}`;
